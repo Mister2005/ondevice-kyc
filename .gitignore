@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+env/
+.env
+
+# ML Models & Data
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.pdmodel
+*.pdiparams
+*.npy
+models/onnx/
+models/saved_model/
+models/tflite/flagship/*.tflite
+models/tflite/standard/*.tflite
+models/tflite/lite/*.tflite
+saved_models/
+*_savedmodel/
+data/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Android
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android_app/build/
+android_app/app/build/
+android_app/.gradle/
+android_app/.kotlin/
+android_app/local.properties
+*.apk
+*.aab
+*.dex
+*.class
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+crash_log.txt
+logcat.txt
+wandb/
+runs/
+generate_notebooks.py
+Dockerfile.train

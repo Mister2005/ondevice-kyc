@@ -1,0 +1,40 @@
+{
+  "model": "PP-OCRv4",
+  "components": {
+    "detection": {
+      "model": "en_PP-OCRv4_det",
+      "url": "https://paddleocr.bj.bcebos.com/PP-OCRv4/english/en_PP-OCRv4_det_infer.tar",
+      "input_shape": [
+        1,
+        3,
+        640,
+        640
+      ],
+      "output": "detection_boxes"
+    },
+    "recognition": {
+      "model": "en_PP-OCRv4_rec",
+      "url": "https://paddleocr.bj.bcebos.com/PP-OCRv4/english/en_PP-OCRv4_rec_infer.tar",
+      "input_shape": [
+        1,
+        3,
+        48,
+        320
+      ],
+      "output": "recognized_text"
+    },
+    "classifier": {
+      "model": "ch_ppocr_mobile_v2.0_cls",
+      "url": "https://paddleocr.bj.bcebos.com/dygraph_v2.0/ch/ch_ppocr_mobile_v2.0_cls_infer.tar",
+      "input_shape": [
+        1,
+        3,
+        48,
+        192
+      ],
+      "output": "angle_class"
+    }
+  },
+  "target_total_size_mb": 15.0,
+  "quantization": "FP16"
+}

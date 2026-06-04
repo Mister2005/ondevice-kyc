@@ -1,0 +1,18 @@
+{
+  "action_id": 6,
+  "name": "FaceDetector",
+  "description": "Detects and extracts the portrait face from the document crop using BlazeFace",
+  "type": "blazeface_mediapipe",
+  "input": { "name": "doc_crop", "shape": [1, 224, 224, 3], "dtype": "float32" },
+  "output": [
+    { "name": "doc_face", "shape": [1, 112, 112, 3], "dtype": "float32" },
+    { "name": "face_bbox", "shape": [1, 4], "dtype": "float32" },
+    { "name": "face_confidence", "shape": [1], "dtype": "float32" }
+  ],
+  "model_file": "action_6_face_detector.tflite",
+  "model_size_target_mb": 1.0,
+  "latency_target_ms": 10,
+  "quantization": "FP16",
+  "pretrained": true,
+  "training_required": false
+}

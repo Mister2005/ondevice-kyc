@@ -1,0 +1,17 @@
+{
+  "doc_type": "AADHAAR_BACK",
+  "description": "Aadhaar card back side — contains address and QR code",
+  "image_size": [224, 224],
+  "fields": {
+    "address": {
+      "x": 0.05, "y": 0.10, "w": 0.90, "h": 0.50,
+      "script": "devanagari_or_english",
+      "required": true
+    },
+    "pin_code": {
+      "x": 0.60, "y": 0.45, "w": 0.35, "h": 0.10,
+      "format": "NNNNNN",
+      "required": false
+    }
+  }
+}

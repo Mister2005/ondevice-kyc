@@ -1,0 +1,23 @@
+{
+  "action_id": 9,
+  "name": "RiskScorer",
+  "description": "Aggregates all action scores into final PASS/REVIEW/FAIL decision",
+  "type": "mlp_3layer",
+  "input": {
+    "name": "score_vector",
+    "shape": [1, 6],
+    "dtype": "float32",
+    "fields": ["quality_score", "doc_confidence", "ocr_confidence", "tamper_score", "liveness_score", "match_score"]
+  },
+  "output": [
+    { "name": "kyc_decision", "shape": [1, 3], "dtype": "float32", "classes": ["FAIL", "REVIEW", "PASS"] },
+    { "name": "confidence", "shape": [1], "dtype": "float32" },
+    { "name": "score_breakdown", "dtype": "dict_string_float" }
+  ],
+  "model_file": "action_9_risk_scorer.tflite",
+  "model_size_target_mb": 0.5,
+  "latency_target_ms": 5,
+  "quantization": "INT8_DYNAMIC",
+  "accuracy_metric": "F1",
+  "accuracy_target": 0.90
+}

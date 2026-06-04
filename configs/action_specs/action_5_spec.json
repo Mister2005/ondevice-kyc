@@ -1,0 +1,18 @@
+{
+  "action_id": 5,
+  "name": "TamperDetector",
+  "description": "Detects digital tampering with binary classifier and pixel-level tamper mask",
+  "type": "efficientnet_dual_head",
+  "input": { "name": "doc_crop", "shape": [1, 224, 224, 3], "dtype": "float32" },
+  "output": [
+    { "name": "tamper_score", "shape": [1], "dtype": "float32" },
+    { "name": "tamper_mask", "shape": [1, 224, 224, 1], "dtype": "float32" },
+    { "name": "tamper_decision", "shape": [1], "dtype": "bool" }
+  ],
+  "model_file": "action_5_tamper_detector.tflite",
+  "model_size_target_mb": 3.0,
+  "latency_target_ms": 30,
+  "quantization": "INT8_FULL",
+  "accuracy_metric": "AUC",
+  "accuracy_target": 0.90
+}

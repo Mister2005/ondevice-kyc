@@ -1,0 +1,33 @@
+{
+  "doc_type": "AADHAAR_FRONT",
+  "description": "Aadhaar card front side — contains name, DOB, gender, aadhaar number, photo",
+  "image_size": [224, 224],
+  "fields": {
+    "name": {
+      "x": 0.30, "y": 0.22, "w": 0.65, "h": 0.12,
+      "script": "devanagari_or_english",
+      "required": true
+    },
+    "dob": {
+      "x": 0.30, "y": 0.38, "w": 0.45, "h": 0.10,
+      "format": "DD/MM/YYYY",
+      "required": true
+    },
+    "gender": {
+      "x": 0.30, "y": 0.50, "w": 0.30, "h": 0.08,
+      "values": ["MALE", "FEMALE", "TRANSGENDER"],
+      "required": true
+    },
+    "aadhaar_number": {
+      "x": 0.15, "y": 0.75, "w": 0.70, "h": 0.12,
+      "format": "XXXX XXXX XXXX",
+      "mask_policy": "show_last_4_only",
+      "required": true
+    },
+    "photo_region": {
+      "x": 0.02, "y": 0.18, "w": 0.28, "h": 0.55,
+      "type": "portrait",
+      "required": true
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "action_id": 4,
+  "name": "OCREngine",
+  "description": "Extracts structured text fields from the document crop",
+  "type": "paddleocr_ppv4_mobile",
+  "input": { "name": "doc_crop", "shape": [1, 224, 224, 3], "dtype": "float32" },
+  "output": [
+    { "name": "extracted_fields", "dtype": "dict_string_string" },
+    { "name": "ocr_confidence", "shape": [1], "dtype": "float32" },
+    { "name": "field_confidences", "dtype": "dict_string_float" }
+  ],
+  "model_file": "action_4_ocr_engine.tflite",
+  "model_size_target_mb": 15.0,
+  "latency_target_ms": 80,
+  "quantization": "FP16",
+  "accuracy_metric": "CER",
+  "accuracy_target": 0.05
+}

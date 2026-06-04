@@ -1,0 +1,17 @@
+{
+  "action_id": 3,
+  "name": "DocumentClassifier",
+  "description": "Classifies document type from the detected crop",
+  "type": "efficientnet_lite0",
+  "input": { "name": "doc_crop", "shape": [1, 224, 224, 3], "dtype": "float32" },
+  "output": [
+    { "name": "doc_type", "shape": [1, 3], "dtype": "float32", "classes": ["ID_CARD", "PASSPORT", "UNKNOWN"] },
+    { "name": "doc_type_confidence", "shape": [1], "dtype": "float32" }
+  ],
+  "model_file": "action_3_doc_classifier.tflite",
+  "model_size_target_mb": 2.0,
+  "latency_target_ms": 20,
+  "quantization": "INT8_DYNAMIC",
+  "accuracy_metric": "top1_accuracy",
+  "accuracy_target": 0.95
+}

@@ -1,0 +1,23 @@
+{
+  "action_id": 2,
+  "name": "DocumentDetector",
+  "description": "Locates and deskews the identity document in the camera frame",
+  "type": "ssd_mobilenetv3",
+  "input": {
+    "name": "camera_frame",
+    "shape": [1, 480, 640, 3],
+    "dtype": "uint8"
+  },
+  "output": [
+    { "name": "doc_crop", "shape": [1, 224, 224, 3], "dtype": "float32" },
+    { "name": "doc_bbox", "shape": [1, 4], "dtype": "float32" },
+    { "name": "detection_confidence", "shape": [1], "dtype": "float32" }
+  ],
+  "model_file": "action_2_doc_detector.tflite",
+  "model_size_target_mb": 3.0,
+  "latency_target_ms": 25,
+  "quantization": "INT8_FULL",
+  "training_dataset": "MIDV-500",
+  "accuracy_metric": "mAP@0.5",
+  "accuracy_target": 0.88
+}

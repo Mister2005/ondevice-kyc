@@ -1,0 +1,35 @@
+{
+  "model_name": "On-Device KYC Monolithic Pipeline",
+  "version": "1.0",
+  "framework": "TensorFlow Lite",
+  "quantization": "INT8 (Weight + Activation)",
+  "description": "Monolithic TFLite model that performs end-to-end On-Device KYC (Document Detection, Classification, Tamper Detection, Face Detection, Liveness, and Face Match).",
+  "inputs": [
+    {
+      "name": "document_image",
+      "shape": [1, 1080, 1920, 3],
+      "dtype": "uint8",
+      "normalization": "none (0-255)"
+    },
+    {
+      "name": "selfie_image",
+      "shape": [1, 224, 224, 3],
+      "dtype": "uint8",
+      "normalization": "none (0-255)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "final_risk_score",
+      "shape": [1, 3],
+      "dtype": "float32",
+      "description": "Probabilities for [PASS, REVIEW, FAIL]"
+    },
+    {
+      "name": "doc_class_probs",
+      "shape": [1, 7],
+      "dtype": "float32",
+      "description": "Classification probabilities across 7 document types defined in labels/doc_classes.txt"
+    }
+  ]
+}

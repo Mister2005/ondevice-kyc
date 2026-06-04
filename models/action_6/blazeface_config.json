@@ -1,0 +1,27 @@
+{
+  "model": "BlazeFace",
+  "source": "MediaPipe",
+  "description": "Short-range face detection, optimized for mobile",
+  "tflite_url": "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite",
+  "input_shape": [
+    1,
+    128,
+    128,
+    3
+  ],
+  "output": {
+    "regressors": [
+      1,
+      896,
+      16
+    ],
+    "classificators": [
+      1,
+      896,
+      1
+    ]
+  },
+  "model_size_mb": 0.2,
+  "latency_target_ms": 10,
+  "note": "MediaPipe provides the TFLite model directly. No conversion needed."
+}

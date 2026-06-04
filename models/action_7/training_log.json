@@ -1,0 +1,13 @@
+{
+  "best_auc": 1.0,
+  "epochs": 8,
+  "config": {
+    "data_dir": "data/lcc_fasd",
+    "output_dir": "models/action_7",
+    "epochs": 30,
+    "batch_size": 64,
+    "lr": 0.0003,
+    "seed": 42,
+    "test": false
+  }
+}

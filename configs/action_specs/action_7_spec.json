@@ -1,0 +1,18 @@
+{
+  "action_id": 7,
+  "name": "LivenessCheck",
+  "description": "Passive liveness detection — classifies live face vs spoof artifact",
+  "type": "mobilenetv2_binary",
+  "input": { "name": "selfie_frame", "shape": [1, 224, 224, 3], "dtype": "float32" },
+  "output": [
+    { "name": "liveness_score", "shape": [1], "dtype": "float32" },
+    { "name": "spoof_type", "shape": [1, 4], "dtype": "float32", "classes": ["LIVE", "PRINT", "REPLAY", "MASK"] }
+  ],
+  "model_file": "action_7_liveness.tflite",
+  "model_size_target_mb": 5.0,
+  "latency_target_ms": 60,
+  "quantization": "INT8_FULL",
+  "training_dataset": "CelebA-Spoof",
+  "accuracy_metric": "AUC",
+  "accuracy_target": 0.90
+}

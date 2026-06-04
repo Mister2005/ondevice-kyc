@@ -1,0 +1,17 @@
+{
+  "model": "MobileFaceNet",
+  "embedding_dim": 128,
+  "input_shape": [
+    1,
+    3,
+    112,
+    112
+  ],
+  "output_shape": [
+    1,
+    128
+  ],
+  "pretrained_url": "https://github.com/ArcFace/MobileFaceNet/releases/latest",
+  "total_params": 932736,
+  "note": "For production, download ArcFace-pretrained weights from the URL above."
+}

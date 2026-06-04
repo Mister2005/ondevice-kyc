@@ -1,0 +1,35 @@
+{
+  "doc_type": "PASSPORT",
+  "description": "Indian passport — contains name, DOB, nationality, expiry, MRZ zone",
+  "image_size": [224, 224],
+  "fields": {
+    "name": {
+      "x": 0.35, "y": 0.18, "w": 0.60, "h": 0.10,
+      "script": "english", "required": true
+    },
+    "nationality": {
+      "x": 0.35, "y": 0.30, "w": 0.40, "h": 0.08,
+      "script": "english", "required": true
+    },
+    "dob": {
+      "x": 0.35, "y": 0.40, "w": 0.40, "h": 0.08,
+      "format": "DD/MM/YYYY", "required": true
+    },
+    "passport_number": {
+      "x": 0.55, "y": 0.05, "w": 0.40, "h": 0.10,
+      "format": "A1234567", "required": true
+    },
+    "expiry_date": {
+      "x": 0.35, "y": 0.55, "w": 0.40, "h": 0.08,
+      "format": "DD/MM/YYYY", "required": true
+    },
+    "mrz_zone": {
+      "x": 0.02, "y": 0.78, "w": 0.96, "h": 0.20,
+      "type": "mrz", "lines": 2, "required": true
+    },
+    "photo_region": {
+      "x": 0.02, "y": 0.12, "w": 0.30, "h": 0.60,
+      "type": "portrait", "required": true
+    }
+  }
+}

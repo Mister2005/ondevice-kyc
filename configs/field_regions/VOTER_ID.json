@@ -1,0 +1,12 @@
+{
+  "doc_type": "VOTER_ID",
+  "description": "Voter ID (EPIC) — contains name, father's name, DOB, EPIC number",
+  "image_size": [224, 224],
+  "fields": {
+    "name": { "x": 0.30, "y": 0.28, "w": 0.65, "h": 0.10, "script": "devanagari_or_english", "required": true },
+    "father_name": { "x": 0.30, "y": 0.40, "w": 0.65, "h": 0.10, "script": "devanagari_or_english", "required": true },
+    "dob": { "x": 0.30, "y": 0.52, "w": 0.40, "h": 0.08, "format": "DD/MM/YYYY", "required": true },
+    "epic_number": { "x": 0.30, "y": 0.15, "w": 0.55, "h": 0.10, "format": "AAA0000000", "required": true },
+    "photo_region": { "x": 0.02, "y": 0.20, "w": 0.26, "h": 0.50, "type": "portrait", "required": true }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "best_auc": 0.9862625139043383,
+  "epochs": 40,
+  "config": {
+    "data_dir": "data/tamper",
+    "output_dir": "models/action_5",
+    "epochs": 40,
+    "batch_size": 32,
+    "lr": 0.001,
+    "seed": 42,
+    "test": false
+  }
+}

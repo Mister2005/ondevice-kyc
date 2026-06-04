@@ -1,0 +1,32 @@
+{
+  "doc_type": "PAN",
+  "description": "PAN card — contains name, father's name, DOB, PAN number",
+  "image_size": [224, 224],
+  "fields": {
+    "name": {
+      "x": 0.25, "y": 0.35, "w": 0.70, "h": 0.10,
+      "script": "english",
+      "required": true
+    },
+    "father_name": {
+      "x": 0.25, "y": 0.48, "w": 0.70, "h": 0.10,
+      "script": "english",
+      "required": true
+    },
+    "dob": {
+      "x": 0.25, "y": 0.60, "w": 0.45, "h": 0.10,
+      "format": "DD/MM/YYYY",
+      "required": true
+    },
+    "pan_number": {
+      "x": 0.20, "y": 0.75, "w": 0.55, "h": 0.12,
+      "format": "AAAAA9999A",
+      "required": true
+    },
+    "photo_region": {
+      "x": 0.02, "y": 0.30, "w": 0.22, "h": 0.45,
+      "type": "portrait",
+      "required": true
+    }
+  }
+}

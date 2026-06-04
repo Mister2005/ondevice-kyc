@@ -1,0 +1,94 @@
+{
+  "pipeline_version": "1.0.0",
+  "total_actions": 9,
+  "target_latency_ms": 600,
+  "target_bundle_size_mb": 38,
+  "skip_rules": [
+    {
+      "rule_id": "SR-01",
+      "description": "Skip tamper detection when document and face match confidence are both very high",
+      "condition": "doc_confidence > 0.98 AND match_score > 0.95",
+      "skip_actions": [5]
+    },
+    {
+      "rule_id": "SR-02",
+      "description": "Skip ML liveness when Android BiometricPrompt confirms hardware face auth",
+      "condition": "biometric_prompt_confirmed == true",
+      "skip_actions": [7]
+    },
+    {
+      "rule_id": "SR-03",
+      "description": "Skip second OCR pass when first pass has high confidence",
+      "condition": "ocr_confidence > 0.95",
+      "skip_actions": ["action_4_retry"]
+    }
+  ],
+  "decision_thresholds": {
+    "PASSPORT": {
+      "liveness": 0.70,
+      "match": 0.75,
+      "tamper": 0.40,
+      "description": "International doc — stricter face match due to photo quality variance"
+    },
+    "AADHAAR_FRONT": {
+      "liveness": 0.65,
+      "match": 0.65,
+      "tamper": 0.50,
+      "description": "Primary Indian ID — standard thresholds"
+    },
+    "AADHAAR_BACK": {
+      "liveness": 0.65,
+      "match": 0.65,
+      "tamper": 0.50,
+      "description": "Aadhaar back — no face, match threshold relaxed"
+    },
+    "PAN": {
+      "liveness": 0.60,
+      "match": 0.60,
+      "tamper": 0.50,
+      "description": "PAN card — smaller photo, lower match threshold"
+    },
+    "DL": {
+      "liveness": 0.60,
+      "match": 0.60,
+      "tamper": 0.50,
+      "description": "Driving licence — variable photo quality"
+    },
+    "VOTER_ID": {
+      "liveness": 0.65,
+      "match": 0.65,
+      "tamper": 0.50,
+      "description": "Voter ID — older cards may have degraded photos"
+    }
+  },
+  "risk_tiers": {
+    "LOW": 0.55,
+    "MEDIUM": 0.65,
+    "HIGH": 0.75
+  },
+  "hardware_tiers": {
+    "FLAGSHIP": {
+      "min_ram_gb": 8,
+      "quantization": "INT16",
+      "delegate": "GPU_PREFERRED",
+      "model_dir": "flagship"
+    },
+    "STANDARD": {
+      "min_ram_gb": 4,
+      "quantization": "INT8",
+      "delegate": "NNAPI",
+      "model_dir": "standard"
+    },
+    "LITE": {
+      "min_ram_gb": 0,
+      "quantization": "INT4",
+      "delegate": "CPU",
+      "model_dir": "lite"
+    }
+  },
+  "tamper_routing": {
+    "review_threshold": 0.5,
+    "fail_threshold": 0.8,
+    "description": "tamper_score > 0.5 routes to REVIEW, > 0.8 routes to FAIL regardless of other scores"
+  }
+}

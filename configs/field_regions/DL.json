@@ -1,0 +1,13 @@
+{
+  "doc_type": "DL",
+  "description": "Indian Driving Licence — contains name, DOB, DL number, validity dates",
+  "image_size": [224, 224],
+  "fields": {
+    "name": { "x": 0.30, "y": 0.25, "w": 0.65, "h": 0.10, "script": "english", "required": true },
+    "dob": { "x": 0.30, "y": 0.38, "w": 0.40, "h": 0.08, "format": "DD/MM/YYYY", "required": true },
+    "dl_number": { "x": 0.30, "y": 0.12, "w": 0.65, "h": 0.10, "format": "XX00 YYYYNNNNNNN", "required": true },
+    "validity_from": { "x": 0.30, "y": 0.52, "w": 0.35, "h": 0.08, "format": "DD/MM/YYYY", "required": false },
+    "validity_to": { "x": 0.30, "y": 0.62, "w": 0.35, "h": 0.08, "format": "DD/MM/YYYY", "required": false },
+    "photo_region": { "x": 0.02, "y": 0.15, "w": 0.26, "h": 0.50, "type": "portrait", "required": true }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "action_id": 8,
+  "name": "FaceMatch",
+  "description": "Verifies that the live selfie matches the portrait in the identity document",
+  "type": "mobilefacenet",
+  "input": [
+    { "name": "doc_face", "shape": [1, 112, 112, 3], "dtype": "float32" },
+    { "name": "live_face", "shape": [1, 112, 112, 3], "dtype": "float32" }
+  ],
+  "output": [
+    { "name": "match_score", "shape": [1], "dtype": "float32" },
+    { "name": "match_decision", "shape": [1], "dtype": "bool" },
+    { "name": "threshold_used", "shape": [1], "dtype": "float32" }
+  ],
+  "model_file": "action_8_face_match.tflite",
+  "model_size_target_mb": 4.0,
+  "latency_target_ms": 25,
+  "quantization": "INT8_DYNAMIC",
+  "pretrained": true,
+  "training_required": false,
+  "accuracy_metric": "TAR@FAR=1%",
+  "accuracy_target": 0.92
+}

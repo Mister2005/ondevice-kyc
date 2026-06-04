@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-06-03T15:39:16.358902",
+  "total_time_minutes": 10.56031932036082,
+  "results": [
+    {
+      "action": 3,
+      "status": "FAILED",
+      "exit_code": 1,
+      "time_s": 633.6191592216492
+    }
+  ]
+}

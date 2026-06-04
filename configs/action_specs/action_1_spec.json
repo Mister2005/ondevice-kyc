@@ -1,0 +1,20 @@
+{
+  "action_id": 1,
+  "name": "QualityGate",
+  "description": "Blur, lighting, and motion stability checks on the camera frame",
+  "type": "heuristic_plus_tiny_model",
+  "input": {
+    "name": "camera_frame",
+    "shape": [1, 480, 640, 3],
+    "dtype": "uint8"
+  },
+  "output": [
+    { "name": "capture_ready", "shape": [1], "dtype": "bool" },
+    { "name": "quality_score", "shape": [1], "dtype": "float32" },
+    { "name": "reject_reason", "shape": [1], "dtype": "string" }
+  ],
+  "model_file": "action_1_quality_gate.tflite",
+  "model_size_target_mb": 1.0,
+  "latency_target_ms": 15,
+  "quantization": "INT8"
+}

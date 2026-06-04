@@ -1,0 +1,23 @@
+{
+  "action": "Action 3 \u2014 Document Classifier",
+  "model": "EfficientNet-Lite0 + custom head",
+  "classes": [
+    "ID_CARD",
+    "PASSPORT",
+    "UNKNOWN"
+  ],
+  "num_classes": 3,
+  "phase1_epochs": 15,
+  "phase2_epochs": 6,
+  "final_train_acc": 0.9995670914649963,
+  "final_val_acc": 0.8030303120613098,
+  "config": {
+    "data_dir": "data/midv500",
+    "output_dir": "models/action_3",
+    "batch_size": 32,
+    "phase1_epochs": 15,
+    "phase2_epochs": 15,
+    "seed": 42,
+    "test": false
+  }
+}
