@@ -1,10 +1,10 @@
 {
-  "best_auc": 0.9862625139043383,
-  "epochs": 40,
+  "best_auc": 0.9677247085950482,
+  "epochs": 15,
   "config": {
-    "data_dir": "data/tamper",
+    "data_dir": "data/tamper_kyc",
     "output_dir": "models/action_5",
-    "epochs": 40,
+    "epochs": 15,
     "batch_size": 32,
     "lr": 0.001,
     "seed": 42,

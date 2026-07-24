@@ -70,9 +70,9 @@ class AttestationVerifier:
     }
     """
     
-    # Maximum age of a valid attestation (anti-replay)
-    MAX_AGE_SECONDS = 300  # 5 minutes
-    
+    # Maximum age of a valid attestation (anti-replay) — Security Doc 3.4
+    MAX_AGE_SECONDS = 120
+
     def __init__(self, public_key_path: Optional[str] = None):
         """
         Args:
@@ -80,9 +80,19 @@ class AttestationVerifier:
                              In production, this comes from device registration.
         """
         self.public_key = None
+        self._seen_nonces = {}  # nonce -> expiry epoch (in-memory replay store)
         if public_key_path and os.path.exists(public_key_path) and CRYPTO_AVAILABLE:
             with open(public_key_path, 'rb') as f:
                 self.public_key = serialization.load_pem_public_key(f.read())
+
+    def _check_nonce(self, nonce: str) -> bool:
+        """Returns False when the nonce was already used (replay)."""
+        now = time.time()
+        self._seen_nonces = {n: exp for n, exp in self._seen_nonces.items() if exp > now}
+        if nonce in self._seen_nonces:
+            return False
+        self._seen_nonces[nonce] = now + self.MAX_AGE_SECONDS + 60
+        return True
     
     def verify(self, payload_json: str) -> VerificationResult:
         """
@@ -103,7 +113,7 @@ class AttestationVerifier:
             return result
         
         # === Step 1: Schema Validation ===
-        required_fields = ['version', 'device_id', 'timestamp_utc', 'decision', 'confidence', 'score_vector']
+        required_fields = ['version', 'device_id', 'timestamp_utc', 'decision', 'confidence', 'score_vector', 'nonce']
         for field in required_fields:
             if field not in payload:
                 result.error = f"Missing required field: {field}"
@@ -146,30 +156,40 @@ class AttestationVerifier:
                 result.error = f"Score {key} out of range [0, 1]: {value}"
                 return result
         
-        # === Step 5: Signature Verification ===
+        # === Step 5: Nonce Replay Check ===
+        if not self._check_nonce(str(payload['nonce'])):
+            result.error = "Nonce already used — replay rejected"
+            return result
+
+        # === Step 6: Signature Verification (fail closed) ===
         signature_b64 = payload.pop('signature', None)
-        
-        if signature_b64 and self.public_key and CRYPTO_AVAILABLE:
-            try:
-                payload_bytes = json.dumps(payload, sort_keys=True).encode('utf-8')
-                signature = base64.b64decode(signature_b64)
-                
-                self.public_key.verify(
-                    signature,
-                    payload_bytes,
-                    ec.ECDSA(hashes.SHA256())
-                )
-            except InvalidSignature:
-                result.error = "Invalid signature — payload may have been tampered"
-                return result
-            except Exception as e:
-                result.error = f"Signature verification failed: {e}"
-                return result
-        elif signature_b64 and not self.public_key:
-            # In development, skip signature verification
-            print("[WARN] Public key not configured — skipping signature verification")
-        
-        # === Step 6: Compute Payload Hash ===
+
+        if not CRYPTO_AVAILABLE:
+            result.error = "`cryptography` package not installed — cannot verify signature"
+            return result
+        if not signature_b64:
+            result.error = "Missing signature"
+            return result
+        if not self.public_key:
+            result.error = "No public key configured — refusing to accept unverified attestation"
+            return result
+        try:
+            payload_bytes = json.dumps(payload, sort_keys=True).encode('utf-8')
+            signature = base64.b64decode(signature_b64)
+
+            self.public_key.verify(
+                signature,
+                payload_bytes,
+                ec.ECDSA(hashes.SHA256())
+            )
+        except InvalidSignature:
+            result.error = "Invalid signature — payload may have been tampered"
+            return result
+        except Exception as e:
+            result.error = f"Signature verification failed: {e}"
+            return result
+
+        # === Step 7: Compute Payload Hash ===
         payload_str = json.dumps(payload, sort_keys=True)
         result.payload_hash = hashlib.sha256(payload_str.encode()).hexdigest()
         
@@ -214,6 +234,7 @@ class AttestationVerifier:
             "version": "1.0",
             "device_id": hashlib.sha256(b"test-device-001").hexdigest(),
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "nonce": base64.b64encode(os.urandom(16)).decode('utf-8'),
             "decision": "PASS",
             "confidence": 0.92,
             "score_vector": {

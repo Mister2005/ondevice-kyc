@@ -27,6 +27,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import com.example.ondevicekyc.liveness.LivenessCaptureScreen
 import com.example.ondevicekyc.theme.OnDeviceKYCTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -34,11 +35,26 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : ComponentActivity() {
-    private lateinit var pipeline: MonolithicKYCPipeline
+    private var pipeline: MonolithicKYCPipeline? = null
+    private var pipelineError: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        pipeline = MonolithicKYCPipeline(this)
+        // Debug builds are only ever installed by a developer via adb, so
+        // screenshots/screen-recording there are for testing, not a leak
+        // risk; keep FLAG_SECURE for any non-debuggable (release) build.
+        val isDebuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!isDebuggable) {
+            window.setFlags(
+                android.view.WindowManager.LayoutParams.FLAG_SECURE,
+                android.view.WindowManager.LayoutParams.FLAG_SECURE
+            )
+        }
+        try {
+            pipeline = MonolithicKYCPipeline(this)
+        } catch (e: Exception) {
+            pipelineError = "Failed to load KYC model: ${e.message}"
+        }
         setContent {
             OnDeviceKYCTheme {
                 Scaffold(
@@ -54,7 +70,16 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { innerPadding ->
                     Surface(modifier = Modifier.fillMaxSize().padding(innerPadding), color = MaterialTheme.colorScheme.background) {
-                        KYCScreen(pipeline)
+                        val p = pipeline
+                        if (p != null) {
+                            KYCScreen(p)
+                        } else {
+                            Text(
+                                text = pipelineError ?: "KYC model unavailable.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(24.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -63,7 +88,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        pipeline.close()
+        pipeline?.close()
+        File(cacheDir, "shared_images").deleteRecursively()
     }
 }
 
@@ -100,12 +126,12 @@ fun KYCScreen(pipeline: MonolithicKYCPipeline) {
 
     var docBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var selfieBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    
-    var tempDocUri by remember { mutableStateOf<Uri?>(null) }
-    var tempSelfieUri by remember { mutableStateOf<Uri?>(null) }
+    var showLivenessCapture by remember { mutableStateOf(false) }
 
-    var hasCameraPermission by remember { 
-        mutableStateOf(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) 
+    var tempDocUri by remember { mutableStateOf<Uri?>(null) }
+
+    var hasCameraPermission by remember {
+        mutableStateOf(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
 
     val cameraPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -118,18 +144,19 @@ fun KYCScreen(pipeline: MonolithicKYCPipeline) {
         }
     }
 
-    val selfieCameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-        if (success) {
-            tempSelfieUri?.let { selfieBitmap = loadBitmapFromUri(context, it) }
-        }
-    }
-
     val docGalleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let { docBitmap = loadBitmapFromUri(context, it) }
     }
 
-    val selfieGalleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        uri?.let { selfieBitmap = loadBitmapFromUri(context, it) }
+    if (showLivenessCapture) {
+        LivenessCaptureScreen(
+            onCaptured = { bitmap ->
+                selfieBitmap = bitmap
+                showLivenessCapture = false
+            },
+            onCancelled = { showLivenessCapture = false }
+        )
+        return
     }
 
     Column(
@@ -186,20 +213,18 @@ fun KYCScreen(pipeline: MonolithicKYCPipeline) {
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Selfie Image", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Selfie Image (live liveness check)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { 
-                        if (hasCameraPermission) {
-                            val uri = createTempImageUri(context)
-                            tempSelfieUri = uri
-                            selfieCameraLauncher.launch(uri) 
-                        } else {
-                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                        }
-                    }, modifier = Modifier.weight(1f)) { Text("Camera") }
-                    FilledTonalButton(onClick = { selfieGalleryLauncher.launch("image/*") }, modifier = Modifier.weight(1f)) { Text("Gallery") }
-                }
+                // Selfies must come from a live challenge-response capture, never a
+                // still photo or gallery pick -- that's what actually distinguishes
+                // a real person from a print/replay/AI-generated image.
+                Button(onClick = {
+                    if (hasCameraPermission) {
+                        showLivenessCapture = true
+                    } else {
+                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Start Liveness Check") }
                 selfieBitmap?.let {
                     Spacer(modifier = Modifier.height(16.dp))
                     Image(
@@ -229,18 +254,29 @@ fun KYCScreen(pipeline: MonolithicKYCPipeline) {
                                 pipeline.runKYC(docBitmap!!, selfieBitmap!!)
                             }
                             
-                            val docClasses = arrayOf("AADHAAR", "PASSPORT", "UNKNOWN")
+                            val docClasses = arrayOf("ID_CARD", "PASSPORT", "NOT_A_DOCUMENT")
                             val maxIdx = result.docClassProbs.indices.maxByOrNull { result.docClassProbs[it] } ?: -1
                             val predictedDoc = if (maxIdx != -1) docClasses[maxIdx] else "ERROR"
-    
-                            val riskScore = result.riskScores.indices.maxByOrNull { result.riskScores[it] } ?: -1
-                            val riskLabel = arrayOf("PASS", "REVIEW", "FAIL").getOrElse(riskScore) { "UNKNOWN" }
-    
-                            resultText = "Document Type: $predictedDoc\nRisk Category: $riskLabel\n\nRaw Probs:\nRisk: ${result.riskScores.joinToString()}\nDoc: ${result.docClassProbs.joinToString()}"
+
+                            val riskIdx = result.riskScores.indices.maxByOrNull { result.riskScores[it] } ?: -1
+                            val riskLabel = arrayOf("PASS", "REVIEW", "FAIL").getOrElse(riskIdx) { "UNKNOWN" }
+
+                            resultText = buildString {
+                                appendLine("Document Type: $predictedDoc")
+                                appendLine("Risk Category: $riskLabel")
+                                appendLine()
+                                appendLine("Face found: ${result.faceFound}")
+                                appendLine("Liveness: %.3f".format(result.livenessScore))
+                                appendLine("Face match: %.3f".format(result.matchScore))
+                                appendLine("Tamper: %.3f".format(result.tamperScore))
+                                appendLine("Doc confidence: %.3f".format(result.docConfidence))
+                            }
                         } catch (e: Exception) {
                             resultText = "Error: ${e.message}"
                         } finally {
                             isRunning = false
+                            // KYC images are sensitive; remove them from cache immediately.
+                            File(context.cacheDir, "shared_images").listFiles()?.forEach { it.delete() }
                         }
                     }
                 },

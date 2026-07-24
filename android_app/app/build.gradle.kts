@@ -39,6 +39,7 @@ android {
     }
     androidResources {
         noCompress += "tflite"
+        noCompress += "task"
     }
 }
 
@@ -85,7 +86,13 @@ dependencies {
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
-  // TFLite
-  implementation("org.tensorflow:tensorflow-lite:2.16.1")
-  implementation("org.tensorflow:tensorflow-lite-select-tf-ops:2.16.1")
+  // TFLite (the monolith uses only builtin ops; select-tf-ops is not needed)
+  implementation("org.tensorflow:tensorflow-lite:2.17.0")
+
+  // Active liveness challenge: live camera preview + face landmark tracking
+  implementation("androidx.camera:camera-core:1.4.1")
+  implementation("androidx.camera:camera-camera2:1.4.1")
+  implementation("androidx.camera:camera-lifecycle:1.4.1")
+  implementation("androidx.camera:camera-view:1.4.1")
+  implementation("com.google.mediapipe:tasks-vision:0.10.14")
 }
